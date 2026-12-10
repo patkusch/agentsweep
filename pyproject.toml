@@ -1,6 +1,6 @@
 [project]
 name = "agentsweep"
-version = "0.1.0"
+version = "0.1.1"
 description = "See what your AI agent tools have piled up on your disk, and clear it safely. Nothing is deleted; it goes to a trash folder you can restore from."
 readme = "README.md"
 requires-python = ">=3.9"
