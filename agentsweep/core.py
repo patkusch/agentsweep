@@ -135,6 +135,13 @@ def restore(home, stamp):
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(src), str(dst))
             restored += 1
+    if skipped:
+        _write_record(root, data["stamp"], [it for it in data["moved"] if it["rel"] in skipped])
+    else:
+        (root / "manifest.json").unlink()
+        for dirpath, _, _ in os.walk(root, topdown=False):
+            if not os.listdir(dirpath):  # only tidy up folders that are really empty
+                os.rmdir(dirpath)
     return restored, skipped
 
 

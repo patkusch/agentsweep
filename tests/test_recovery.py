@@ -66,5 +66,21 @@ class Recovery(Base):
         self.assertTrue(back.is_symlink())
 
 
+    def test_after_a_full_restore_the_trash_is_empty(self):
+        stamp, _ = core.move_to_trash(self.picked(), self.home)
+        core.restore(self.home, stamp)
+        self.assertEqual(core.list_trash(self.home), [])
+
+    def test_an_item_left_behind_stays_listed_and_can_be_restored_later(self):
+        stamp, moved = core.move_to_trash(self.picked("history"), self.home)
+        in_the_way = Path(self.home) / moved[0]["rel"]
+        in_the_way.write_text("newer")
+        core.restore(self.home, stamp)
+        (entry,) = core.list_trash(self.home)
+        self.assertEqual((entry["count"], entry["bytes"]), (1, moved[0]["bytes"]))
+        in_the_way.unlink()
+        self.assertEqual(core.restore(self.home, stamp), (1, []))
+
+
 if __name__ == "__main__":
     unittest.main()
