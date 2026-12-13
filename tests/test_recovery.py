@@ -27,5 +27,24 @@ class Recovery(Base):
         self.assertTrue((Path(self.home) / ".claude/projects/-p/a.jsonl").exists())
 
 
+    def test_a_clean_up_that_stops_half_way_can_still_be_restored(self):
+        items = core.select(core.scan(self.home), {"cache", "history", "model"})
+        self.assertGreater(len(items), 1)
+        real, calls = shutil.move, []
+
+        def stops_on_the_second(src, dst):
+            calls.append(src)
+            if len(calls) == 2:
+                raise OSError("disk full")
+            return real(src, dst)
+
+        with mock.patch("agentsweep.core.shutil.move", stops_on_the_second), self.assertRaises(OSError):
+            core.move_to_trash(items, self.home)
+        self.assertFalse(os.path.exists(items[0]["path"]))
+        (entry,) = core.list_trash(self.home)
+        self.assertEqual(core.restore(self.home, entry["stamp"]), (1, []))
+        self.assertTrue(os.path.exists(items[0]["path"]))
+
+
 if __name__ == "__main__":
     unittest.main()

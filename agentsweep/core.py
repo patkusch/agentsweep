@@ -84,6 +84,12 @@ def select(items, kinds, tool=None, older_than_days=0, min_age_hours=1, now=None
     return out
 
 
+def _write_record(root, stamp, moved):
+    new = root / "manifest.json.new"
+    new.write_text(json.dumps({"stamp": stamp, "moved": moved}, indent=2))
+    os.replace(new, root / "manifest.json")
+
+
 def move_to_trash(items, home, now=None):
     now = now or time.time()
     stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(now))
@@ -101,8 +107,7 @@ def move_to_trash(items, home, now=None):
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(str(src), str(dst))
         moved.append({"rel": it["rel"], "bytes": it["bytes"], "tool": it["tool"], "label": it["label"]})
-    if moved:
-        (root / "manifest.json").write_text(json.dumps({"stamp": stamp, "moved": moved}, indent=2))
+        _write_record(root, stamp, moved)  # after every item, so stopping half way loses nothing
     return stamp, moved
 
 
