@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A folder that cannot be opened is now left alone, because there is no way to tell whether it holds keys or memory files.
 - Restoring no longer replaces a link in your home folder that points nowhere. It is reported as left alone, like any other file in the way.
 - `agentsweep trash` went on listing items after they were restored, and `empty-trash` counted them as space freed. Only what is really still there is listed.
+- The size shown after a clean-up now counts only what was moved, not items that were held back at the last moment.
 
 ## [0.1.1](https://github.com/patkusch/agentsweep/releases/tag/v0.1.1) - 2026-12-10
 

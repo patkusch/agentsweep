@@ -92,7 +92,7 @@ def main(argv=None):
             print(f"\nWould move {len(picked)} item(s), {human(size)}. Add --yes to do it.")
             return 0
         stamp, moved = core.move_to_trash(picked, home)
-        print(f"Moved {len(moved)} item(s), {human(size)}, to ~/{core.TRASH}/{stamp}")
+        print(f"Moved {len(moved)} item(s), {human(sum(m['bytes'] for m in moved))}, to ~/{core.TRASH}/{stamp}")
         print(f"Changed your mind?  agentsweep restore {stamp}")
         return 0
 

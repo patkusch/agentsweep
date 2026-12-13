@@ -82,5 +82,16 @@ class Recovery(Base):
         self.assertEqual(core.restore(self.home, stamp), (1, []))
 
 
+    def test_the_size_shown_is_what_really_moved(self):
+        real = core.move_to_trash
+        with mock.patch("agentsweep.cli.core.move_to_trash", lambda items, home: real(items[:1], home)):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.run_cli("clean", "--kind", "cache,model", "--older-than", "0", "--yes")
+        (entry,) = core.list_trash(self.home)
+        from agentsweep.cli import human
+        self.assertIn(f"Moved 1 item(s), {human(entry['bytes'])}, to", out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()
