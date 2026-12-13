@@ -20,9 +20,11 @@ def contains_protected(path):
     if name_protected(path.name):
         return True
     if path.is_dir() and not path.is_symlink():
-        for dirpath, dirs, files in os.walk(path):
+        shut = []
+        for dirpath, dirs, files in os.walk(path, onerror=shut.append):
             if any(name_protected(n) for n in dirs + files):
                 return True
+        return bool(shut)  # a folder we cannot open could hold anything, so leave it alone
     return False
 
 

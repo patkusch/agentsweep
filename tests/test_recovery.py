@@ -46,5 +46,17 @@ class Recovery(Base):
         self.assertTrue(os.path.exists(items[0]["path"]))
 
 
+    @unittest.skipIf(os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0), "needs a folder this user cannot open")
+    def test_a_folder_that_cannot_be_opened_is_left_alone(self):
+        shut = Path(self.home) / ".claude/debug/shut"
+        shut.mkdir()
+        (shut / "id_ed25519").write_text("secret")
+        os.chmod(shut, 0)
+        try:
+            self.assertTrue(core.contains_protected(shut.parent))
+        finally:
+            os.chmod(shut, 0o700)
+
+
 if __name__ == "__main__":
     unittest.main()

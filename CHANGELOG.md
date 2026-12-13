@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 - Two clean-ups in the same second used to write over each other's record, so the first could not be restored. Each now gets its own folder.
 - A clean-up that stopped half way left no record of what it had already moved. Each item is now written down as it moves.
+- A folder that cannot be opened is now left alone, because there is no way to tell whether it holds keys or memory files.
 
 ## [0.1.1](https://github.com/patkusch/agentsweep/releases/tag/v0.1.1) - 2026-12-10
 
