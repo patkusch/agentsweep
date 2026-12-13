@@ -128,7 +128,7 @@ def restore(home, stamp):
     restored, skipped = 0, []
     for it in data["moved"]:
         src, dst = root / it["rel"], Path(home) / it["rel"]
-        if dst.exists():
+        if os.path.lexists(dst):
             skipped.append(it["rel"])
             continue
         if src.exists():

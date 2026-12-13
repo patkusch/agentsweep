@@ -58,5 +58,13 @@ class Recovery(Base):
             os.chmod(shut, 0o700)
 
 
+    def test_a_link_that_points_nowhere_is_not_replaced(self):
+        stamp, moved = core.move_to_trash(self.picked(), self.home)
+        back = Path(self.home) / moved[0]["rel"]
+        back.symlink_to(Path(self.home) / "not-there")
+        self.assertIn(moved[0]["rel"], core.restore(self.home, stamp)[1])
+        self.assertTrue(back.is_symlink())
+
+
 if __name__ == "__main__":
     unittest.main()
