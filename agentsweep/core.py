@@ -87,7 +87,11 @@ def select(items, kinds, tool=None, older_than_days=0, min_age_hours=1, now=None
 def move_to_trash(items, home, now=None):
     now = now or time.time()
     stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(now))
-    root = Path(home) / TRASH / stamp
+    trash, base, n = Path(home) / TRASH, stamp, 1
+    while (trash / stamp).exists():  # a second clean-up in the same second must not replace the first one's record
+        n += 1
+        stamp = f"{base}-{n}"
+    root = trash / stamp
     moved = []
     for it in items:
         src = Path(it["path"])

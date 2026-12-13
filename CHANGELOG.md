@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- Two clean-ups in the same second used to write over each other's record, so the first could not be restored. Each now gets its own folder.
+
 ## [0.1.1](https://github.com/patkusch/agentsweep/releases/tag/v0.1.1) - 2026-12-10
 
 ### Added
