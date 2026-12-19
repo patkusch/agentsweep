@@ -81,3 +81,14 @@ class OddCases(unittest.TestCase):
         self.assertIn("could not move .claude/debug/a.txt", err)
         self.assertTrue(stuck.exists())
         self.assertFalse(free.exists())
+
+    def test_a_restore_names_what_is_no_longer_in_the_trash(self):
+        self.old_file(".claude/debug/a.txt")
+        self.old_file(".claude/cache/b.txt")
+        self.run_cli("clean", "--yes")
+        stamp = core.list_trash(self.home)[0]["stamp"]
+        (self.home / core.TRASH / stamp / ".claude/debug/a.txt").unlink()
+        code, out, _ = self.run_cli("restore", stamp)
+        self.assertEqual(code, 1)
+        self.assertIn("Put back 1 item(s)", out)
+        self.assertIn("no longer in the trash: .claude/debug/a.txt", out)

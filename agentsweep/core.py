@@ -132,7 +132,8 @@ def list_trash(home):
     return out
 
 
-def restore(home, stamp):
+def restore(home, stamp, missing=None):
+    """Put a clean-up back. Items that are no longer in the trash are added to `missing`, if given."""
     root = Path(home) / TRASH / stamp
     data = json.loads((root / "manifest.json").read_text())
     restored, skipped = 0, []
@@ -145,6 +146,8 @@ def restore(home, stamp):
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(src), str(dst))
             restored += 1
+        elif missing is not None:
+            missing.append(it["rel"])
     if skipped:
         _write_record(root, data["stamp"], [it for it in data["moved"] if it["rel"] in skipped])
     else:

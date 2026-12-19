@@ -128,7 +128,8 @@ def main(argv=None):
 
     if args.cmd == "restore":
         try:
-            n, skipped = core.restore(home, args.stamp)
+            missing = []
+            n, skipped = core.restore(home, args.stamp, missing)
         except FileNotFoundError:
             print(f"No clean-up called {args.stamp}. See: agentsweep trash", file=sys.stderr)
             return 2
@@ -139,7 +140,9 @@ def main(argv=None):
         print(f"Put back {n} item(s).")
         for s in skipped:
             print(f"  left alone (something new is already there): {s}")
-        return 0
+        for m in missing:
+            print(f"  no longer in the trash: {m}")
+        return 1 if missing else 0
 
     if args.cmd == "empty-trash":
         if not args.yes:
