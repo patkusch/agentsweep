@@ -112,6 +112,9 @@ def main(argv=None):
     if args.cmd == "trash":
         rows = core.list_trash(home)
         for r_ in rows:
+            if r_.get("damaged"):
+                print(f"{r_['stamp']}   its record is damaged. The files are still in ~/{core.TRASH}/{r_['stamp']}")
+                continue
             print(f"{r_['stamp']}   {r_['count']} item(s)   {human(r_['bytes'])}")
         if not rows:
             print("The trash is empty.")
@@ -122,6 +125,10 @@ def main(argv=None):
             n, skipped = core.restore(home, args.stamp)
         except FileNotFoundError:
             print(f"No clean-up called {args.stamp}. See: agentsweep trash", file=sys.stderr)
+            return 2
+        except (ValueError, KeyError, TypeError):
+            print(f"The record of {args.stamp} is damaged, so it cannot be put back automatically. "
+                  f"The files are still in ~/{core.TRASH}/{args.stamp}", file=sys.stderr)
             return 2
         print(f"Put back {n} item(s).")
         for s in skipped:

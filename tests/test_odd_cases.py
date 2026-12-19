@@ -50,3 +50,20 @@ class OddCases(unittest.TestCase):
         self.assertEqual((code, out), (2, ""))
         self.assertIn("No tool called cluade", err)
         self.assertIn("Claude Code", err)
+
+    def test_one_damaged_record_does_not_stop_the_rest(self):
+        self.old_file(".claude/debug/a.txt")
+        self.run_cli("clean", "--yes")
+        bad = self.home / core.TRASH / "20200101-000000"
+        bad.mkdir()
+        (bad / "manifest.json").write_text("{ half")
+        code, out, _ = self.run_cli("trash")
+        self.assertEqual(code, 0)
+        self.assertIn("1 item(s)", out)
+        self.assertIn("20200101-000000   its record is damaged", out)
+        code, _, err = self.run_cli("restore", "20200101-000000")
+        self.assertEqual(code, 2)
+        self.assertIn("damaged", err)
+        self.assertEqual(self.run_cli("empty-trash", "--older-than", "0", "--yes")[0], 0)
+        self.assertTrue(bad.exists(), "what is in it is unknown, so it is left alone")
+        self.assertEqual([r["stamp"] for r in core.list_trash(self.home)], ["20200101-000000"])

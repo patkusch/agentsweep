@@ -117,8 +117,11 @@ def list_trash(home):
     root = Path(home) / TRASH
     out = []
     for m in sorted(root.glob("*/manifest.json")) if root.exists() else []:
-        data = json.loads(m.read_text())
-        out.append({"stamp": data["stamp"], "count": len(data["moved"]), "bytes": sum(x["bytes"] for x in data["moved"])})
+        try:
+            data = json.loads(m.read_text())
+            out.append({"stamp": data["stamp"], "count": len(data["moved"]), "bytes": sum(x["bytes"] for x in data["moved"])})
+        except (ValueError, KeyError, TypeError):
+            out.append({"stamp": m.parent.name, "count": 0, "bytes": 0, "damaged": True})
     return out
 
 
@@ -150,6 +153,8 @@ def empty_trash(home, older_than_days=7, now=None):
     root = Path(home) / TRASH
     freed = 0
     for entry in list_trash(home):
+        if entry.get("damaged"):
+            continue  # we cannot say what is in it, so it is not ours to delete
         d = root / entry["stamp"]
         if now - (d / "manifest.json").stat().st_mtime >= older_than_days * DAY:
             freed += entry["bytes"]

@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- One damaged record in the trash folder made `trash` and `empty-trash` crash. That clean-up is now named and left alone, and the rest still works.
 - A mistyped `--tool` said "Nothing to clear", as if the tool had been checked. It now lists the tools it knows.
 - `empty-trash --older-than -1 --yes` permanently deleted everything in the trash, however new. A number of days below 0 is now refused.
 
