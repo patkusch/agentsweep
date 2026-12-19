@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- If the home folder had square brackets in its name, nothing was found in it.
 - `restore` said nothing about items that were no longer in the trash. It now names them and exits 1.
 - If one file could not be moved, `clean` crashed half way and never said how to undo what it had moved. It now names that file, moves the rest and exits 1.
 - One damaged record in the trash folder made `trash` and `empty-trash` crash. That clean-up is now named and left alone, and the rest still works.

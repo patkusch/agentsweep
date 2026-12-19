@@ -55,7 +55,7 @@ def scan(home):
     # `keep` groups go first so a protected path is never claimed by a cleanable group.
     for g in sorted(CATALOG, key=lambda g: g.kind != "keep"):
         for pattern in g.globs:
-            for m in sorted(glob.glob(str(home / pattern))):
+            for m in sorted(glob.glob(os.path.join(glob.escape(str(home)), pattern))):
                 p = Path(m)
                 if str(p) in seen:
                     continue

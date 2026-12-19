@@ -92,3 +92,8 @@ class OddCases(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("Put back 1 item(s)", out)
         self.assertIn("no longer in the trash: .claude/debug/a.txt", out)
+
+    def test_a_home_folder_with_brackets_in_its_name(self):
+        home = self.home / "pat [work]"
+        self.old_file(".claude/debug/a.txt", home)
+        self.assertEqual([i["rel"] for i in core.scan(home)], [".claude/debug/a.txt"])
