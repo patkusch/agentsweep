@@ -84,7 +84,7 @@ class Recovery(Base):
 
     def test_the_size_shown_is_what_really_moved(self):
         real = core.move_to_trash
-        with mock.patch("agentsweep.cli.core.move_to_trash", lambda items, home: real(items[:1], home)):
+        with mock.patch("agentsweep.cli.core.move_to_trash", lambda items, home, **kw: real(items[:1], home, **kw)):
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 self.run_cli("clean", "--kind", "cache,model", "--older-than", "0", "--yes")

@@ -104,10 +104,16 @@ def main(argv=None):
                 print(f"  ... and {len(picked) - 15} more")
             print(f"\nWould move {len(picked)} item(s), {human(size)}. Add --yes to do it.")
             return 0
-        stamp, moved = core.move_to_trash(picked, home)
+        failed = []
+        stamp, moved = core.move_to_trash(picked, home, failed=failed)
+        for rel, why in failed:
+            print(f"could not move {rel}: {why}", file=sys.stderr)
+        if not moved:
+            print("Nothing was moved.")
+            return 1
         print(f"Moved {len(moved)} item(s), {human(sum(m['bytes'] for m in moved))}, to ~/{core.TRASH}/{stamp}")
         print(f"Changed your mind?  agentsweep restore {stamp}")
-        return 0
+        return 1 if failed else 0
 
     if args.cmd == "trash":
         rows = core.list_trash(home)

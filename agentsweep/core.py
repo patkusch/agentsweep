@@ -92,7 +92,8 @@ def _write_record(root, stamp, moved):
     os.replace(new, root / "manifest.json")
 
 
-def move_to_trash(items, home, now=None):
+def move_to_trash(items, home, now=None, failed=None):
+    """Move the items and return (stamp, what was moved). Items that will not move are added to `failed`, if given."""
     now = now or time.time()
     stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(now))
     trash, base, n = Path(home) / TRASH, stamp, 1
@@ -106,8 +107,14 @@ def move_to_trash(items, home, now=None):
         if contains_protected(src):
             continue  # last line of defence
         dst = root / it["rel"]
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(src), str(dst))
+        try:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(src), str(dst))
+        except OSError as e:
+            if failed is None:
+                raise
+            failed.append((it["rel"], e.strerror or str(e)))
+            continue
         moved.append({"rel": it["rel"], "bytes": it["bytes"], "tool": it["tool"], "label": it["label"]})
         _write_record(root, stamp, moved)  # after every item, so stopping half way loses nothing
     return stamp, moved

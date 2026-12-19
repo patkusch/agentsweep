@@ -67,3 +67,17 @@ class OddCases(unittest.TestCase):
         self.assertEqual(self.run_cli("empty-trash", "--older-than", "0", "--yes")[0], 0)
         self.assertTrue(bad.exists(), "what is in it is unknown, so it is left alone")
         self.assertEqual([r["stamp"] for r in core.list_trash(self.home)], ["20200101-000000"])
+
+    @unittest.skipIf(os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0), "needs folder permissions")
+    def test_an_item_that_will_not_move_does_not_stop_the_rest(self):
+        stuck = self.old_file(".claude/debug/a.txt")
+        free = self.old_file(".claude/cache/b.txt")
+        os.chmod(stuck.parent, 0o500)
+        self.addCleanup(os.chmod, stuck.parent, 0o700)
+        code, out, err = self.run_cli("clean", "--yes")
+        self.assertEqual(code, 1)
+        self.assertIn("Moved 1 item(s)", out)
+        self.assertIn("agentsweep restore", out)
+        self.assertIn("could not move .claude/debug/a.txt", err)
+        self.assertTrue(stuck.exists())
+        self.assertFalse(free.exists())
