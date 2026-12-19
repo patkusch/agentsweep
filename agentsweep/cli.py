@@ -4,6 +4,7 @@ import time
 from pathlib import Path
 
 from . import __version__, core
+from .catalog import CATALOG
 
 KIND_TEXT = {
     "cache": "safe to clear, rebuilt automatically",
@@ -85,6 +86,10 @@ def main(argv=None):
         bad = kinds - {"cache", "history", "model"}
         if bad:
             print(f"Can't clean: {', '.join(sorted(bad))}. Choose from cache, history, model.", file=sys.stderr)
+            return 2
+        tools = sorted({g.tool for g in CATALOG})
+        if args.tool and not any(args.tool.lower() in t.lower() for t in tools):
+            print(f"No tool called {args.tool}. Choose from {', '.join(tools)}.", file=sys.stderr)
             return 2
         min_days = args.older_than if args.older_than is not None else (0 if kinds == {"cache"} else 30)
         picked = core.select(core.scan(home), kinds, args.tool, min_days)

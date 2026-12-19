@@ -43,3 +43,10 @@ class OddCases(unittest.TestCase):
             self.assertEqual(code, 2, args)
             self.assertIn("0 or more", err)
         self.assertEqual(len(core.list_trash(self.home)), 1)
+
+    def test_an_unknown_tool_is_named(self):
+        self.old_file(".claude/debug/a.txt")
+        code, out, err = self.run_cli("clean", "--tool", "cluade")
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("No tool called cluade", err)
+        self.assertIn("Claude Code", err)
