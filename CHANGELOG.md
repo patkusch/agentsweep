@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.3](https://github.com/patkusch/agentsweep/releases/tag/v0.1.3) - 2026-12-19
+
 ### Fixed
 - If the home folder had square brackets in its name, nothing was found in it.
 - `restore` said nothing about items that were no longer in the trash. It now names them and exits 1.
