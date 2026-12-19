@@ -48,6 +48,14 @@ def report(items):
     print("Try:  agentsweep clean --kind cache        (see what would move; add --yes to do it)")
 
 
+def days(text):
+    """A number of days, 0 or more. A minus sign would mean "everything, however new"."""
+    n = int(text) if text.isdecimal() else -1
+    if n < 0:
+        raise argparse.ArgumentTypeError(f"must be 0 or more whole days, not {text}")
+    return n
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="agentsweep", description="See what your AI agent tools have piled up, and clear it safely.")
     p.add_argument("--version", action="version", version=f"agentsweep {__version__}")
@@ -57,13 +65,13 @@ def main(argv=None):
     c = sub.add_parser("clean", help="move things to the trash folder")
     c.add_argument("--kind", default="cache", help="cache, history, model (comma separated). Default: cache")
     c.add_argument("--tool", help="only this tool, e.g. claude")
-    c.add_argument("--older-than", type=int, default=None, metavar="DAYS", help="only things not touched for this many days")
+    c.add_argument("--older-than", type=days, default=None, metavar="DAYS", help="only things not touched for this many days")
     c.add_argument("--yes", action="store_true", help="actually move them; without this it only shows what would move")
     sub.add_parser("trash", help="list what is in the trash folder")
     r = sub.add_parser("restore", help="put a clean-up back where it came from")
     r.add_argument("stamp")
     e = sub.add_parser("empty-trash", help="permanently delete old trash")
-    e.add_argument("--older-than", type=int, default=7, metavar="DAYS")
+    e.add_argument("--older-than", type=days, default=7, metavar="DAYS")
     e.add_argument("--yes", action="store_true")
     args = p.parse_args(argv)
     home = args.home
@@ -78,8 +86,8 @@ def main(argv=None):
         if bad:
             print(f"Can't clean: {', '.join(sorted(bad))}. Choose from cache, history, model.", file=sys.stderr)
             return 2
-        days = args.older_than if args.older_than is not None else (0 if kinds == {"cache"} else 30)
-        picked = core.select(core.scan(home), kinds, args.tool, days)
+        min_days = args.older_than if args.older_than is not None else (0 if kinds == {"cache"} else 30)
+        picked = core.select(core.scan(home), kinds, args.tool, min_days)
         if not picked:
             print("Nothing to clear with those settings.")
             return 0

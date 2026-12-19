@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- `empty-trash --older-than -1 --yes` permanently deleted everything in the trash, however new. A number of days below 0 is now refused.
+
 ## [0.1.2](https://github.com/patkusch/agentsweep/releases/tag/v0.1.2) - 2026-12-14
 
 ### Fixed
